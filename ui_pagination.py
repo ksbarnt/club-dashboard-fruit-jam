@@ -1,10 +1,13 @@
 # SPDX-License-Identifier: MIT
-"""Pagination helper shared by the two dashboard views whose layout is
-"N nested header levels, then flat rows" -- Active Today (2 levels:
-program, event) and World Skills (1 level: program+grade group). Kept
+"""Pagination helper shared by the dashboard views whose layout is
+"N nested header levels, then rows" -- Schedule and Active Today (2
+levels: program, event) and World Skills (1 level: program+grade
+group). A "row" may be taller than one text line: Schedule passes each
+team's whole multi-award block as a single row so it never splits
+across pages. Kept
 separate from ui_widgets.py, which stays pure low-level displayio
 primitives plus the shape-agnostic PageArea: this module is shape-aware
-business logic reused by exactly those two views. Awards' merged-cell,
+business logic reused by exactly those views. Awards' merged-cell,
 atomic-event-packing layout doesn't fit this "header then rows" model,
 so it paginates itself directly in view_awards.py instead of using this.
 """

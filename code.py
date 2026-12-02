@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: MIT
 """Club Dashboard for the Adafruit Fruit Jam.
 
-Boots the display, joins WiFi, syncs the clock, then loops: Button 1 shows
+Boots the display, joins WiFi, syncs the clock, then loops: Button 1
+toggles between the season Schedule (the default view at boot) and
 today's Active Teams, Button 2 shows World Skills, Button 3 shows Awards.
-Active Today refreshes automatically every REFRESH_INTERVAL_SECONDS;
+Schedule and Active Today refresh automatically every
+REFRESH_INTERVAL_SECONDS;
 World Skills and Awards are refetched at most once per local calendar day
 (see get_daily()/vex_cache.py), checked whenever their view is selected.
 Tables taller than the screen page through their rows automatically,
@@ -18,6 +20,7 @@ import ui_theme
 import vex_cache
 import view_active
 import view_awards
+import view_schedule
 import view_world_skills
 from config import Config, ConfigError
 from dashboard_client import DashboardClient, DashboardError, DashboardNotAvailableError
@@ -28,6 +31,15 @@ from vex_wifi import build_session, connect_wifi, sync_time
 TIME_SYNC_INTERVAL = 3600
 WIFI_CHECK_INTERVAL = 5
 BUTTON_DEBOUNCE_SECONDS = 0.25
+
+# Views refetched every REFRESH_INTERVAL_SECONDS while showing; the rest
+# are gated to once a day by get_daily().
+TIMED_VIEWS = ("schedule", "active")
+
+# Views each button selects. A button with more than one view toggles
+# between them on each press (starting from the first if it's showing
+# some other button's view).
+BUTTON_VIEWS = (("schedule", "active"), ("world_skills",), ("awards",))
 
 
 def _fatal_screen(display, message):
@@ -81,7 +93,9 @@ def main():
         """Column labels for the fixed header bar -- separate from
         refresh_view() since they don't depend on fetched data, only on
         which view is showing (and, for World Skills, the event region)."""
-        if view == "active":
+        if view == "schedule":
+            ui.set_table_header(lambda g: view_schedule.build_header(g, ui.font, ui.width))
+        elif view == "active":
             ui.set_table_header(lambda g: view_active.build_header(g, ui.font, ui.width))
         elif view == "world_skills":
             ui.set_table_header(
@@ -90,8 +104,8 @@ def main():
         else:
             ui.set_table_header(lambda g: view_awards.build_header(g, ui.font, ui.width))
 
-    ui.set_active_view("active")
-    set_view_header("active")
+    ui.set_active_view("schedule")
+    set_view_header("schedule")
     ui.set_status("Connecting to WiFi...")
 
     esp = connect_wifi(config.wifi_ssid, config.wifi_password)
@@ -108,7 +122,7 @@ def main():
     client = DashboardClient(session, config.dashboard_url, config.dashboard_api_key)
 
     buttons = Buttons()
-    current_view = "active"
+    current_view = "schedule"
     last_refresh = {view: 0 for view in VIEWS}
 
     # In-memory copy of each once-a-day dataset for this session, seeded
@@ -145,7 +159,13 @@ def main():
         ui.set_status("Loading %s..." % view.replace("_", " "))
         pixels.set_updating(True)
         try:
-            if view == "active":
+            if view == "schedule":
+                ensure_wifi()
+                # dashboard_client.mpy predates the schedule endpoint and
+                # can't be rebuilt here, so call its generic GET directly.
+                result = client._get("/api/external/schedule")
+                ui.render(view_schedule.build(result, ui.font, ui.width, ui.viewport_height))
+            elif view == "active":
                 ensure_wifi()
                 result = client.get_active_teams()
                 ui.render(view_active.build(result, ui.font, ui.width, ui.viewport_height))
@@ -185,21 +205,24 @@ def main():
         now = time.monotonic()
 
         states = buttons.pressed()
-        for i, view in enumerate(VIEWS):
+        for i, views in enumerate(BUTTON_VIEWS):
             newly_pressed = states[i] and not last_button_states[i]
             debounced = (now - last_press_time[i]) >= BUTTON_DEBOUNCE_SECONDS
             if newly_pressed and debounced:
                 last_press_time[i] = now
-                current_view = view
+                if current_view in views:
+                    current_view = views[(views.index(current_view) + 1) % len(views)]
+                else:
+                    current_view = views[0]
                 ui.set_active_view(current_view)
                 set_view_header(current_view)
                 refresh_view(current_view)
             last_button_states[i] = states[i]
 
-        # Only Active Today refreshes on a timer -- World Skills/Awards are
-        # gated to once a day inside get_daily() and only checked again
+        # Only Schedule/Active Today refresh on a timer -- World Skills/Awards
+        # are gated to once a day inside get_daily() and only checked again
         # when the user switches back to that view (button press, above).
-        if current_view == "active" and now - last_refresh[current_view] >= config.refresh_interval:
+        if current_view in TIMED_VIEWS and now - last_refresh[current_view] >= config.refresh_interval:
             refresh_view(current_view)
 
         if now - last_wifi_check >= WIFI_CHECK_INTERVAL:

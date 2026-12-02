@@ -37,7 +37,8 @@ TZ_OFFSET_HOURS = -6
 
 # --- Behavior tuning (all optional -- shown values are the defaults) ---
 
-# How often the Active Today view refreshes itself, in seconds. World
+# How often the Schedule and Active Today views refresh themselves while
+# showing, in seconds. World
 # Skills and Awards are refetched at most once per local calendar day
 # instead (and cached to the SD card, if one is present) since that data
 # rarely changes -- switching to either view checks for a new day.

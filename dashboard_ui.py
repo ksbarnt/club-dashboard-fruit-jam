@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """The dashboard's fixed screen shell: background, header (title + clock),
 a fixed column-header bar, footer (view legend + status line), and the
-paginated content area the three views render into. Only that last area
+paginated content area the four views render into. Only that last area
 paginates -- column headers stay put via ``set_table_header()``.
 """
 
@@ -11,13 +11,17 @@ import terminalio
 import ui_theme
 from ui_widgets import PageArea, font_char_width, font_row_height, make_label, make_rect
 
-VIEWS = ("active", "world_skills", "awards")
+VIEWS = ("schedule", "active", "world_skills", "awards")
 VIEW_TITLES = {
+    "schedule": "Schedule",
     "active": "Active Today",
     "world_skills": "World Skills",
     "awards": "Awards",
 }
+# Button 1 toggles between Schedule and Active Today (the Fruit Jam only
+# has three buttons for four views).
 VIEW_NAV_LABELS = {
+    "schedule": "[1] Schedule",
     "active": "[1] Active Today",
     "world_skills": "[2] World Skills",
     "awards": "[3] Awards",

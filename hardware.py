@@ -83,8 +83,9 @@ class Buttons(object):
 class StatusPixels(object):
     """The Fruit Jam's 5 onboard NeoPixels, used as a status strip:
 
-    [0] WiFi connected, [1] a dashboard fetch is in progress, [2:5] each
-    dashboard view's cached-data status (in dashboard_ui.VIEWS order).
+    [0] WiFi connected (blue), turning yellow while a dashboard fetch is
+    in progress; [1:5] each dashboard view's cached-data status (in
+    dashboard_ui.VIEWS order).
     """
 
     OFF = (0, 0, 0)
@@ -98,12 +99,22 @@ class StatusPixels(object):
             board.NEOPIXEL, 5, brightness=brightness, auto_write=True
         )
         self._pixels.fill(self.OFF)
+        self._wifi = False
+        self._updating = False
+
+    def _show_link(self):
+        if self._updating:
+            self._pixels[0] = self.UPDATING
+        else:
+            self._pixels[0] = self.WIFI if self._wifi else self.OFF
 
     def set_wifi(self, connected):
-        self._pixels[0] = self.WIFI if connected else self.OFF
+        self._wifi = connected
+        self._show_link()
 
     def set_updating(self, updating):
-        self._pixels[1] = self.UPDATING if updating else self.OFF
+        self._updating = updating
+        self._show_link()
 
     def set_dashboard(self, index, available):
         """``available``: True (good cached data, green), False (no
@@ -114,4 +125,4 @@ class StatusPixels(object):
             color = self.GOOD
         else:
             color = self.STALE
-        self._pixels[2 + index] = color
+        self._pixels[1 + index] = color

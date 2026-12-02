@@ -1,8 +1,9 @@
 # Club Dashboard - Fruit Jam
 
 A CircuitPython dashboard for the [Adafruit Fruit Jam](https://www.adafruit.com/product/6200)
-that mirrors the [desktop club dashboard app](../club-dashboard-desktop)'s three
-views -- Active Today, World Skills, and Awards -- for a club/organization's
+that mirrors the [desktop club dashboard app](../club-dashboard-desktop)'s
+views -- Active Today, World Skills, and Awards -- plus the
+[club-dashboard-web](../club-dashboard-web) Schedule view, for a club/organization's
 VEX teams throughout a competition season, driven from a
 [club-dashboard-web](../club-dashboard-web) deployment's cached
 `/api/external/*` data (itself fetched from events.vex.com server-side --
@@ -26,12 +27,16 @@ to `settings.toml` and fill it in, and reset.
 
 | Button | View |
 |---|---|
-| 1 | Active Today -- teams competing today, grouped by event |
+| 1 | Schedule (shown at boot) -- every event tracked teams are registered for this season, by program and start date, with each team's qualification/finals/skills ranks and awards there |
+| 1 (again) | Active Today -- teams competing today, grouped by event |
 | 2 | World Skills -- world skills rankings for tracked teams |
 | 3 | Awards -- awards won this season, by program |
 
-Active Today refreshes automatically every `REFRESH_INTERVAL_SECONDS` (5
-minutes by default). World Skills and Awards are refetched at most once
+The Fruit Jam has three buttons for four views, so Button 1 toggles
+between Schedule and Active Today. Schedule and Active Today refresh
+automatically every `REFRESH_INTERVAL_SECONDS` (5 minutes by default)
+while showing -- club-dashboard-web copies live ranks from its Active
+Teams refresh into the schedule, so results show up as events run. World Skills and Awards are refetched at most once
 per local calendar day instead -- see "Once-a-day caching" below --
 checked whenever you switch to either view. Tables taller than the
 screen page through their rows automatically, holding each page for
@@ -46,11 +51,11 @@ strip, left to right:
 
 | Pixel | Meaning |
 |---|---|
-| 1 | Blue while WiFi is connected, off otherwise. |
-| 2 | Yellow while a dashboard fetch is in progress, off otherwise. |
-| 3 | Active Today: green if the last fetch found cached data on club-dashboard-web, red if it doesn't have any cached yet, off if not checked yet this boot. |
-| 4 | World Skills: same green/red/off meaning as pixel 3. |
-| 5 | Awards: same green/red/off meaning as pixel 3. |
+| 1 | Blue while WiFi is connected, off otherwise; yellow while a dashboard fetch is in progress. |
+| 2 | Schedule: green if the last fetch found cached data on club-dashboard-web, red if it doesn't have any cached yet, off if not checked yet this boot. |
+| 3 | Active Today: same green/red/off meaning as pixel 2. |
+| 4 | World Skills: same green/red/off meaning as pixel 2. |
+| 5 | Awards: same green/red/off meaning as pixel 2. |
 
 Red mirrors the on-screen "No data yet" status (see "Status bar shows
 'No data yet'" below) -- it means club-dashboard-web itself has no
@@ -72,7 +77,7 @@ cached data for that view yet, not a problem with this device.
    it's gitignored -- only the `.example` is committed.
 4. The board reloads automatically when `settings.toml` (or any other
    file) is saved. On first boot with valid settings it connects to
-   WiFi, syncs the clock over NTP, and shows the Active Today view.
+   WiFi, syncs the clock over NTP, and shows the Schedule view.
 
 ## Configuration
 
@@ -107,7 +112,8 @@ vex_cache.py          SD card cache for once-a-day World Skills/Awards data
 dashboard_ui.py       Screen shell: header, fixed column-header bar, footer, page area
 ui_theme.py           Color palette
 ui_widgets.py         Label/rect helpers + the page-advance engine
-ui_pagination.py       Shared header+rows pagination helper (Active Today, World Skills)
+ui_pagination.py       Shared header+rows pagination helper (Schedule, Active Today, World Skills)
+view_schedule.py       Schedule table renderer
 view_active.py         Active Today table renderer
 view_world_skills.py   World Skills table renderer
 view_awards.py         Awards table renderer

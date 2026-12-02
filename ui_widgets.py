@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Low-level displayio building blocks shared by the three dashboard views:
+"""Low-level displayio building blocks shared by the four dashboard views:
 solid-color rects, positioned labels, column-width text fitting, and the
 page-advance engine used whenever a table is taller than its viewport.
 """
