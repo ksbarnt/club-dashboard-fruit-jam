@@ -5,16 +5,18 @@ each event -- mirrors the desktop app's Active Teams Dashboard.
 """
 
 import ui_theme
+from ui_format import format_finals
 from ui_pagination import SectionPager
 from ui_widgets import fit_text, font_row_height, make_label, make_rect
 
 _COLUMNS = [
     ("#", 70),
     ("Rank", 60),
+    ("Finals", 70),
     ("Skills Rk", 90),
     ("Combined", 90),
-    ("Driver", 140),
-    ("Auto", 140),
+    ("Driver", 110),
+    ("Auto", 110),
 ]
 _TABLES = (("IQ", "VIQRC"), ("V5", "V5RC"))
 
@@ -70,6 +72,7 @@ def build(data, font, width, viewport_height):
                 cells = [
                     str(team.get("number") or ""),
                     "--" if team.get("eventRank") is None else str(team["eventRank"]),
+                    fit_text(format_finals(team.get("finals")), font, _COLUMNS[2][1] - 6),
                     "--" if team.get("skillsRank") is None else str(team["skillsRank"]),
                     _combined_cell(team.get("driverScore"), team.get("autoScore")),
                     _score_cell(team.get("driverScore"), team.get("driverAttempts")),

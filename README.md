@@ -112,6 +112,7 @@ vex_cache.py          SD card cache for once-a-day World Skills/Awards data
 dashboard_ui.py       Screen shell: header, fixed column-header bar, footer, page area
 ui_theme.py           Color palette
 ui_widgets.py         Label/rect helpers + the page-advance engine
+ui_format.py          Cell text shared across views (V5RC finals abbreviations)
 ui_pagination.py       Shared header+rows pagination helper (Schedule, Active Today, World Skills)
 view_schedule.py       Schedule table renderer
 view_active.py         Active Today table renderer

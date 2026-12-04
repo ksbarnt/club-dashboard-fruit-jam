@@ -14,6 +14,7 @@ are reprinted at the top of a page that continues an event.
 """
 
 import ui_theme
+from ui_format import format_finals
 from ui_pagination import SectionPager
 from ui_widgets import fit_text, font_row_height, make_label, make_rect
 
@@ -124,7 +125,7 @@ def build(data, font, width, viewport_height):
                             team.get("number") or "",
                             team.get("name") or "",
                             _value(team.get("qualRank")),
-                            _value(team.get("finals")),
+                            format_finals(team.get("finals")),
                             _value(team.get("skillsRank")),
                         ),
                         col_widths,
