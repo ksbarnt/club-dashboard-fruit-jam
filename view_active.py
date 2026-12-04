@@ -12,6 +12,7 @@ _COLUMNS = [
     ("#", 70),
     ("Rank", 60),
     ("Skills Rk", 90),
+    ("Combined", 90),
     ("Driver", 140),
     ("Auto", 140),
 ]
@@ -22,6 +23,13 @@ def _score_cell(score, attempts):
     score_txt = "--" if score is None else str(score)
     attempts_txt = 0 if attempts is None else attempts
     return "%s (%s/3)" % (score_txt, attempts_txt)
+
+
+def _combined_cell(driver, auto):
+    """Driver + Auto score; "--" until at least one has been run."""
+    if driver is None and auto is None:
+        return "--"
+    return str((driver or 0) + (auto or 0))
 
 
 def build_header(group, font, width):
@@ -63,6 +71,7 @@ def build(data, font, width, viewport_height):
                     str(team.get("number") or ""),
                     "--" if team.get("eventRank") is None else str(team["eventRank"]),
                     "--" if team.get("skillsRank") is None else str(team["skillsRank"]),
+                    _combined_cell(team.get("driverScore"), team.get("autoScore")),
                     _score_cell(team.get("driverScore"), team.get("driverAttempts")),
                     _score_cell(team.get("autoScore"), team.get("autoAttempts")),
                 ]
