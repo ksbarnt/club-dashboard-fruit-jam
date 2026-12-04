@@ -1,19 +1,57 @@
 # Club Dashboard - Fruit Jam
 
 A CircuitPython dashboard for the [Adafruit Fruit Jam](https://www.adafruit.com/product/6200)
-that mirrors the [desktop club dashboard app](../club-dashboard-desktop)'s
+that mirrors the [desktop club dashboard app](https://github.com/ksbarnt/club-dashboard-desktop)'s
 views -- Active Today, World Skills, and Awards -- plus the
-[club-dashboard-web](../club-dashboard-web) Schedule view, for a club/organization's
-VEX teams throughout a competition season, driven from a
-[club-dashboard-web](../club-dashboard-web) deployment's cached
-`/api/external/*` data (itself fetched from events.vex.com server-side --
-this device never talks to VEX directly).
+[club-dashboard-web](https://github.com/ksbarnt/club-dashboard-web) Schedule view, for a club/organization's
+VEX teams throughout a competition season.
 
-Everything needed to run is in this folder: copy it onto the Fruit Jam's
-`CIRCUITPY` drive as-is (see Install below), copy `settings.toml.example`
-to `settings.toml` and fill it in, and reset.
+> **This device needs a running [club-dashboard-web](https://github.com/ksbarnt/club-dashboard-web) server.**
+> The Fruit Jam is a display only: it never talks to VEX directly, and
+> has no team roster or VEX API token of its own. Everything it shows is
+> read from a club-dashboard-web deployment's `/api/external/*` API,
+> which must be up and reachable from the Fruit Jam's WiFi network. See
+> [Requirements](#requirements) before installing.
 
-## Hardware
+Everything needed to run on the device is in this folder: copy it onto
+the Fruit Jam's `CIRCUITPY` drive as-is (see Install below), copy
+`settings.toml.example` to `settings.toml` and fill it in, and reset.
+
+## Requirements
+
+### A club-dashboard-web server
+
+Set up [club-dashboard-web](https://github.com/ksbarnt/club-dashboard-web) first (its README covers installing
+and running it). The Fruit Jam needs that server to be:
+
+- **Configured.** On club-dashboard-web's `/settings` page: a VEX API
+  token, the seasons and region, and the tracked teams. Its `.env` must
+  also set `API_KEY_SHA256` -- the SHA-256 hash of the API key this
+  device sends as `DASHBOARD_API_KEY`.
+- **Running whenever the dashboard is on.** club-dashboard-web's
+  background scheduler is what fetches new data from VEX (Active Teams
+  every 5 minutes, the rest daily); the Fruit Jam only re-reads what
+  that server has cached. If the server is stopped, the Fruit Jam shows
+  API errors, and live ranks stop updating during events.
+- **Reachable from the Fruit Jam's WiFi network** at the URL you put in
+  `DASHBOARD_URL`. That can be a public HTTPS deployment, or a machine
+  on the same local network (e.g. `http://192.168.1.50:5000`) -- but a
+  laptop that sleeps, or that isn't on the same network as the Fruit Jam
+  at the venue, takes the dashboard down with it.
+
+To check the server from another computer on the same network before
+setting up the Fruit Jam (each should return JSON, not a 401 or 404):
+
+```bash
+curl -H "X-API-Key: yourapikey" http://192.168.1.50:5000/api/external/schedule
+curl -H "X-API-Key: yourapikey" http://192.168.1.50:5000/api/external/active-teams
+```
+
+A 401 means the key doesn't match `API_KEY_SHA256`; a 404 means the
+server hasn't cached that data yet (see "Status bar shows 'No data yet'"
+under Troubleshooting).
+
+### Hardware
 
 - Adafruit Fruit Jam (RP2350B, ESP32-C6 WiFi co-processor, HSTX DVI output).
 - An HDMI/DVI monitor or TV, connected via the Fruit Jam's DVI port.
@@ -86,8 +124,9 @@ All configuration lives in `settings.toml` (copied from
 reference. In short:
 
 - `CIRCUITPY_WIFI_SSID` / `CIRCUITPY_WIFI_PASSWORD` -- your network.
-- `DASHBOARD_URL` -- base URL of your [club-dashboard-web](../club-dashboard-web)
-  deployment (no trailing slash), reachable from the Fruit Jam's WiFi network.
+- `DASHBOARD_URL` -- base URL of your [club-dashboard-web](https://github.com/ksbarnt/club-dashboard-web)
+  deployment (no trailing slash), reachable from the Fruit Jam's WiFi
+  network (see [Requirements](#requirements)).
 - `DASHBOARD_API_KEY` -- the raw static API key club-dashboard-web was
   configured with (matches the `API_KEY_SHA256` hash in that project's
   `.env` -- pass the raw value here, not the hash).
@@ -177,8 +216,12 @@ save flash space and speed up import at boot; the original MIT-licensed
   matches a key club-dashboard-web recognizes -- a 401 means a bad or
   missing key.
 - **Status bar shows "No data yet"**: club-dashboard-web hasn't cached
-  that view yet (nobody has loaded its dashboard page in a browser to
-  populate it) -- open club-dashboard-web's site once to populate it.
+  that view yet. It fills its cache on its own (once at startup, then on
+  its refresh schedule), so this usually means its Settings aren't
+  complete yet -- check the VEX API token and tracked teams on its
+  `/settings` page, then press **Refresh Now** there and see whether
+  each dataset updates. Its log (`instance/logs/club_dashboard.log`)
+  shows any VEX API errors.
 - **A team never shows up**: the status bar surfaces "number not found"
   warnings passed through from club-dashboard-web -- check the team
   roster on club-dashboard-web's own Settings page, not anything local

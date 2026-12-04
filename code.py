@@ -181,7 +181,7 @@ def main():
             pixels.set_dashboard(VIEWS.index(view), True)
         except DashboardNotAvailableError:
             print("No cached data yet for %s" % view)
-            ui.set_status("No data yet -- open the dashboard site once to populate it")
+            ui.set_status("No data yet -- check club-dashboard-web's Settings, then Refresh Now")
             pixels.set_dashboard(VIEWS.index(view), False)
         except DashboardError as exc:
             print("Dashboard API error refreshing %s: %s" % (view, exc))
